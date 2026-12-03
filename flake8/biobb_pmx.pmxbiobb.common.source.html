@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+   <head>
+      <title>biobb_pmx/pmxbiobb/common.py - flake8 annotated source</title>
+      <meta http-equiv="Content-Type" value="text/html; charset=UTF-8">
+      <link rel="stylesheet" href="styles.css">
+   </head>
+   <body>
+      <div id="masthead" class="sev-2"></div>
+      <div id="page">
+         <h1>
+            <a href="biobb_pmx.pmxbiobb.common.report.html">
+               <img src="back.svg" alt="&#x2B05;">
+               biobb_pmx/pmxbiobb/common.py source
+            </a>
+         </h1>
+
+         <div id="doc">
+            <div id="l1"
+               class="code sev- "><tt><i>1</i> <span class="sd">"""Common functions for package biobb_pmx.pmx"""</span></tt>
+            </div>
+            <div id="l2"
+               class="code sev- "><tt><i>2</i> &nbsp;</tt>
+            </div>
+            <div id="l3"
+               class="code sev- "><tt><i>3</i> <span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span></tt>
+            </div>
+            <div id="l4"
+               class="code sev- "><tt><i>4</i> <span class="kn">import</span><span class="w"> </span><span class="nn">re</span></tt>
+            </div>
+            <div id="l5"
+               class="code sev- "><tt><i>5</i> <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span></tt>
+            </div>
+            <div id="l6"
+               class="code sev- "><tt><i>6</i> <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span></tt>
+            </div>
+            <div id="l7"
+               class="code sev- "><tt><i>7</i> <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Mapping</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span></tt>
+            </div>
+            <div id="l8"
+               class="code sev- "><tt><i>8</i> &nbsp;</tt>
+            </div>
+            <div id="l9"
+               class="code sev- "><tt><i>9</i> <span class="kn">from</span><span class="w"> </span><span class="nn">biobb_common.generic.biobb_object</span><span class="w"> </span><span class="kn">import</span> <span class="n">BiobbObject</span></tt>
+            </div>
+            <div id="l10"
+               class="code sev- "><tt><i>10</i> &nbsp;</tt>
+            </div>
+            <div id="l11"
+               class="code sev- "><tt><i>11</i> <span class="c1"># GMXLIB in a container: the mutff folder of the pmx package of the image, found by the image's</span></tt>
+            </div>
+            <div id="l12"
+               class="code sev- "><tt><i>12</i> <span class="c1"># own Python (its version is not known on the host). "\$" is expanded in the container, not on the host.</span></tt>
+            </div>
+            <div id="l13"
+               class="code sev- "><tt><i>13</i> <span class="n">CONTAINER_GMXLIB</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\\</span><span class="s2">$(python -c 'import os, pmx; print(os.path.dirname(pmx.__file__))')/data/mutff"</span></tt>
+            </div>
+            <div id="l14"
+               class="code sev- "><tt><i>14</i> &nbsp;</tt>
+            </div>
+            <div id="l15"
+               class="code sev- "><tt><i>15</i> &nbsp;</tt>
+            </div>
+            <div id="l16"
+               class="code sev- "><tt><i>16</i> <span class="k">def</span><span class="w"> </span><span class="nf">check_binary</span><span class="p">(</span><span class="n">binary_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">container_path</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span></tt>
+            </div>
+            <div id="l17"
+               class="code sev- "><tt><i>17</i> <span class="w">    </span><span class="sd">"""Raise FileNotFoundError if the pmx executable (binary_path) is not on the host. Not checked with a container."""</span></tt>
+            </div>
+            <div id="l18"
+               class="code sev- "><tt><i>18</i>     <span class="k">if</span> <span class="ow">not</span> <span class="n">container_path</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">shutil</span><span class="o">.</span><span class="n">which</span><span class="p">(</span><span class="n">binary_path</span><span class="p">):</span></tt>
+            </div>
+            <div id="l19"
+               class="code sev- "><tt><i>19</i>         <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span></tt>
+            </div>
+            <div id="l20"
+               class="code sev- "><tt><i>20</i>             <span class="sa">f</span><span class="s2">"Executable </span><span class="si">{</span><span class="n">binary_path</span><span class="si">}</span><span class="s2"> not found. Check if it is installed in your system and correctly defined in the properties"</span></tt>
+            </div>
+            <div id="l21"
+               class="code sev- "><tt><i>21</i>         <span class="p">)</span></tt>
+            </div>
+            <div id="l22"
+               class="code sev- "><tt><i>22</i> &nbsp;</tt>
+            </div>
+            <div id="l23"
+               class="code sev- "><tt><i>23</i> &nbsp;</tt>
+            </div>
+            <div id="l24"
+               class="code sev- "><tt><i>24</i> <span class="k">def</span><span class="w"> </span><span class="nf">set_gmxlib</span><span class="p">(</span><span class="n">block</span><span class="p">:</span> <span class="n">BiobbObject</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span></tt>
+            </div>
+            <div id="l25"
+               class="code sev- "><tt><i>25</i> <span class="w">    </span><span class="sd">"""Go from the gmx_lib property of the block to the GMXLIB of its command: gmx_lib (an absolute path on</span></tt>
+            </div>
+            <div id="l26"
+               class="code sev- "><tt><i>26</i> <span class="sd">    the host), or else the mutff folder of the pmx package of the Python environment (in a container, of the image)."""</span></tt>
+            </div>
+            <div id="l27"
+               class="code sev- "><tt><i>27</i>     <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">container_path</span><span class="p">:</span></tt>
+            </div>
+            <div id="l28"
+               class="code sev- "><tt><i>28</i>         <span class="k">if</span> <span class="n">block</span><span class="o">.</span><span class="n">gmx_lib</span><span class="p">:</span></tt>
+            </div>
+            <div id="l29"
+               class="code sev- "><tt><i>29</i>             <span class="n">block</span><span class="o">.</span><span class="n">env_vars_dict</span><span class="p">[</span><span class="s2">"GMXLIB"</span><span class="p">]</span> <span class="o">=</span> <span class="n">block</span><span class="o">.</span><span class="n">gmx_lib</span></tt>
+            </div>
+            <div id="l30"
+               class="code sev- "><tt><i>30</i>         <span class="k">else</span><span class="p">:</span></tt>
+            </div>
+            <div id="l31"
+               class="code sev- "><tt><i>31</i>             <span class="n">block</span><span class="o">.</span><span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"export"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"GMXLIB=</span><span class="si">{</span><span class="n">CONTAINER_GMXLIB</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">";"</span><span class="p">]</span> <span class="o">+</span> <span class="n">block</span><span class="o">.</span><span class="n">cmd</span></tt>
+            </div>
+            <div id="l32"
+               class="code sev- "><tt><i>32</i>     <span class="k">elif</span> <span class="n">block</span><span class="o">.</span><span class="n">gmx_lib</span><span class="p">:</span></tt>
+            </div>
+            <div id="l33"
+               class="code sev- "><tt><i>33</i>         <span class="c1"># The command runs in the sandbox: a relative path is relative to the working directory</span></tt>
+            </div>
+            <div id="l34"
+               class="code sev- "><tt><i>34</i>         <span class="n">block</span><span class="o">.</span><span class="n">env_vars_dict</span><span class="p">[</span><span class="s2">"GMXLIB"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">block</span><span class="o">.</span><span class="n">gmx_lib</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())</span></tt>
+            </div>
+            <div id="l35"
+               class="code sev- "><tt><i>35</i>     <span class="k">else</span><span class="p">:</span></tt>
+            </div>
+            <div id="l36"
+               class="code sev- "><tt><i>36</i>         <span class="n">pmx_spec</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"pmx"</span><span class="p">)</span></tt>
+            </div>
+            <div id="l37"
+               class="code sev- "><tt><i>37</i>         <span class="k">if</span> <span class="n">pmx_spec</span> <span class="ow">and</span> <span class="n">pmx_spec</span><span class="o">.</span><span class="n">origin</span><span class="p">:</span></tt>
+            </div>
+            <div id="l38"
+               class="code sev- "><tt><i>38</i>             <span class="n">block</span><span class="o">.</span><span class="n">env_vars_dict</span><span class="p">[</span><span class="s2">"GMXLIB"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">pmx_spec</span><span class="o">.</span><span class="n">origin</span><span class="p">)</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">joinpath</span><span class="p">(</span><span class="s2">"data"</span><span class="p">,</span> <span class="s2">"mutff"</span><span class="p">))</span></tt>
+            </div>
+            <div id="l39"
+               class="code sev- "><tt><i>39</i> &nbsp;</tt>
+            </div>
+            <div id="l40"
+               class="code sev- "><tt><i>40</i> &nbsp;</tt>
+            </div>
+            <div id="l41"
+               class="code sev- "><tt><i>41</i> <span class="n">MUTATION_DICT</span> <span class="o">=</span> <span class="p">{</span></tt>
+            </div>
+            <div id="l42"
+               class="code sev- "><tt><i>42</i>     <span class="s2">"ALA"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l43"
+               class="code sev- "><tt><i>43</i>     <span class="s2">"ARG"</span><span class="p">:</span> <span class="s2">"R"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l44"
+               class="code sev- "><tt><i>44</i>     <span class="s2">"ASN"</span><span class="p">:</span> <span class="s2">"N"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l45"
+               class="code sev- "><tt><i>45</i>     <span class="s2">"ASP"</span><span class="p">:</span> <span class="s2">"D"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l46"
+               class="code sev- "><tt><i>46</i>     <span class="s2">"ASPH"</span><span class="p">:</span> <span class="s2">"B"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l47"
+               class="code sev- "><tt><i>47</i>     <span class="s2">"ASPP"</span><span class="p">:</span> <span class="s2">"B"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l48"
+               class="code sev- "><tt><i>48</i>     <span class="s2">"ASH"</span><span class="p">:</span> <span class="s2">"B"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l49"
+               class="code sev- "><tt><i>49</i>     <span class="s2">"CYS"</span><span class="p">:</span> <span class="s2">"C"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l50"
+               class="code sev- "><tt><i>50</i>     <span class="s2">"CYS2"</span><span class="p">:</span> <span class="s2">"C"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l51"
+               class="code sev- "><tt><i>51</i>     <span class="s2">"CYN"</span><span class="p">:</span> <span class="s2">"C"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l52"
+               class="code sev- "><tt><i>52</i>     <span class="s2">"CYX"</span><span class="p">:</span> <span class="s2">"CX"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l53"
+               class="code sev- "><tt><i>53</i>     <span class="s2">"CYM"</span><span class="p">:</span> <span class="s2">"CM"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l54"
+               class="code sev- "><tt><i>54</i>     <span class="s2">"CYSH"</span><span class="p">:</span> <span class="s2">"C"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l55"
+               class="code sev- "><tt><i>55</i>     <span class="s2">"GLU"</span><span class="p">:</span> <span class="s2">"E"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l56"
+               class="code sev- "><tt><i>56</i>     <span class="s2">"GLUH"</span><span class="p">:</span> <span class="s2">"J"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l57"
+               class="code sev- "><tt><i>57</i>     <span class="s2">"GLUP"</span><span class="p">:</span> <span class="s2">"J"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l58"
+               class="code sev- "><tt><i>58</i>     <span class="s2">"GLH"</span><span class="p">:</span> <span class="s2">"J"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l59"
+               class="code sev- "><tt><i>59</i>     <span class="s2">"GLN"</span><span class="p">:</span> <span class="s2">"Q"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l60"
+               class="code sev- "><tt><i>60</i>     <span class="s2">"GLY"</span><span class="p">:</span> <span class="s2">"G"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l61"
+               class="code sev- "><tt><i>61</i>     <span class="s2">"HIS"</span><span class="p">:</span> <span class="s2">"H"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l62"
+               class="code sev- "><tt><i>62</i>     <span class="s2">"HIE"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l63"
+               class="code sev- "><tt><i>63</i>     <span class="s2">"HISE"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l64"
+               class="code sev- "><tt><i>64</i>     <span class="s2">"HSE"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l65"
+               class="code sev- "><tt><i>65</i>     <span class="s2">"HIP"</span><span class="p">:</span> <span class="s2">"Z"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l66"
+               class="code sev- "><tt><i>66</i>     <span class="s2">"HSP"</span><span class="p">:</span> <span class="s2">"Z"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l67"
+               class="code sev- "><tt><i>67</i>     <span class="s2">"HISH"</span><span class="p">:</span> <span class="s2">"Z"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l68"
+               class="code sev- "><tt><i>68</i>     <span class="s2">"HID"</span><span class="p">:</span> <span class="s2">"H"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l69"
+               class="code sev- "><tt><i>69</i>     <span class="s2">"HSD"</span><span class="p">:</span> <span class="s2">"H"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l70"
+               class="code sev- "><tt><i>70</i>     <span class="s2">"ILE"</span><span class="p">:</span> <span class="s2">"I"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l71"
+               class="code sev- "><tt><i>71</i>     <span class="s2">"LEU"</span><span class="p">:</span> <span class="s2">"L"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l72"
+               class="code sev- "><tt><i>72</i>     <span class="s2">"LYS"</span><span class="p">:</span> <span class="s2">"K"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l73"
+               class="code sev- "><tt><i>73</i>     <span class="s2">"LYSH"</span><span class="p">:</span> <span class="s2">"K"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l74"
+               class="code sev- "><tt><i>74</i>     <span class="s2">"LYP"</span><span class="p">:</span> <span class="s2">"K"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l75"
+               class="code sev- "><tt><i>75</i>     <span class="s2">"LYN"</span><span class="p">:</span> <span class="s2">"O"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l76"
+               class="code sev- "><tt><i>76</i>     <span class="s2">"LSN"</span><span class="p">:</span> <span class="s2">"O"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l77"
+               class="code sev- "><tt><i>77</i>     <span class="s2">"MET"</span><span class="p">:</span> <span class="s2">"M"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l78"
+               class="code sev- "><tt><i>78</i>     <span class="s2">"PHE"</span><span class="p">:</span> <span class="s2">"F"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l79"
+               class="code sev- "><tt><i>79</i>     <span class="s2">"PRO"</span><span class="p">:</span> <span class="s2">"P"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l80"
+               class="code sev- "><tt><i>80</i>     <span class="s2">"SER"</span><span class="p">:</span> <span class="s2">"S"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l81"
+               class="code sev- "><tt><i>81</i>     <span class="s2">"SP1"</span><span class="p">:</span> <span class="s2">"SP1"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l82"
+               class="code sev- "><tt><i>82</i>     <span class="s2">"SP2"</span><span class="p">:</span> <span class="s2">"SP2"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l83"
+               class="code sev- "><tt><i>83</i>     <span class="s2">"THR"</span><span class="p">:</span> <span class="s2">"T"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l84"
+               class="code sev- "><tt><i>84</i>     <span class="s2">"TRP"</span><span class="p">:</span> <span class="s2">"W"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l85"
+               class="code sev- "><tt><i>85</i>     <span class="s2">"TYR"</span><span class="p">:</span> <span class="s2">"Y"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l86"
+               class="code sev- "><tt><i>86</i>     <span class="s2">"VAL"</span><span class="p">:</span> <span class="s2">"V"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l87"
+               class="code sev- "><tt><i>87</i>     <span class="s2">"A"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l88"
+               class="code sev- "><tt><i>88</i>     <span class="s2">"T"</span><span class="p">:</span> <span class="s2">"T"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l89"
+               class="code sev- "><tt><i>89</i>     <span class="s2">"C"</span><span class="p">:</span> <span class="s2">"C"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l90"
+               class="code sev- "><tt><i>90</i>     <span class="s2">"G"</span><span class="p">:</span> <span class="s2">"G"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l91"
+               class="code sev- "><tt><i>91</i>     <span class="s2">"U"</span><span class="p">:</span> <span class="s2">"U"</span><span class="p">,</span></tt>
+            </div>
+            <div id="l92"
+               class="code sev- "><tt><i>92</i> <span class="p">}</span></tt>
+            </div>
+            <div id="l93"
+               class="code sev- "><tt><i>93</i> &nbsp;</tt>
+            </div>
+            <div id="l94"
+               class="code sev- "><tt><i>94</i> &nbsp;</tt>
+            </div>
+            <div id="l95"
+               class="code sev- "><tt><i>95</i> <span class="k">def</span><span class="w"> </span><span class="nf">create_mutations_file</span><span class="p">(</span></tt>
+            </div>
+            <div id="l96"
+               class="code sev- "><tt><i>96</i>     <span class="n">input_mutations_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span></tt>
+            </div>
+            <div id="l97"
+               class="code sev- "><tt><i>97</i>     <span class="n">mutation_list</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]],</span></tt>
+            </div>
+            <div id="l98"
+               class="code sev- "><tt><i>98</i>     <span class="n">mutation_dict</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">,</span></tt>
+            </div>
+            <div id="l99"
+               class="code sev- "><tt><i>99</i> <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span></tt>
+            </div>
+            <div id="l100"
+               class="code sev- "><tt><i>100</i>     <span class="k">try</span><span class="p">:</span></tt>
+            </div>
+            <div id="l101"
+               class="code sev- "><tt><i>101</i>         <span class="c1"># Check if self.mutation_list is a string</span></tt>
+            </div>
+            <div id="l102"
+               class="code sev- "><tt><i>102</i>         <span class="n">mutation_list</span> <span class="o">=</span> <span class="n">mutation_list</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">" "</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span>  <span class="c1"># type: ignore</span></tt>
+            </div>
+            <div id="l103"
+               class="code sev- "><tt><i>103</i>     <span class="k">except</span> <span class="ne">AttributeError</span><span class="p">:</span></tt>
+            </div>
+            <div id="l104"
+               class="code sev- "><tt><i>104</i>         <span class="k">pass</span></tt>
+            </div>
+            <div id="l105"
+               class="code sev- "><tt><i>105</i>     <span class="n">pattern</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"(?P&lt;chain&gt;[a-zA-Z])*:?(?P&lt;resnum&gt;\d+)(?P&lt;mt&gt;[a-zA-Z0-9]+)"</span><span class="p">)</span></tt>
+            </div>
+            <div id="l106"
+               class="code sev- "><tt><i>106</i>     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">input_mutations_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">mut_file</span><span class="p">:</span></tt>
+            </div>
+            <div id="l107"
+               class="code sev- "><tt><i>107</i>         <span class="k">for</span> <span class="n">mut</span> <span class="ow">in</span> <span class="n">mutation_list</span><span class="p">:</span></tt>
+            </div>
+            <div id="l108"
+               class="code sev- "><tt><i>108</i>             <span class="n">match</span> <span class="o">=</span> <span class="n">pattern</span><span class="o">.</span><span class="n">match</span><span class="p">(</span><span class="n">mut</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span></tt>
+            </div>
+            <div id="l109"
+               class="code sev- "><tt><i>109</i>             <span class="k">if</span> <span class="n">match</span><span class="p">:</span></tt>
+            </div>
+            <div id="l110"
+               class="code sev- "><tt><i>110</i>                 <span class="n">mut_groups_dict</span> <span class="o">=</span> <span class="n">match</span><span class="o">.</span><span class="n">groupdict</span><span class="p">()</span></tt>
+            </div>
+            <div id="l111"
+               class="code sev- "><tt><i>111</i>                 <span class="k">if</span> <span class="n">mut_groups_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"chain"</span><span class="p">):</span></tt>
+            </div>
+            <div id="l112"
+               class="code sev- "><tt><i>112</i>                     <span class="n">mut_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">mut_groups_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"chain"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" "</span><span class="p">)</span></tt>
+            </div>
+            <div id="l113"
+               class="code sev- "><tt><i>113</i>                 <span class="n">mut_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">mut_groups_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"resnum"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span> <span class="o">+</span> <span class="s2">" "</span><span class="p">)</span></tt>
+            </div>
+            <div id="l114"
+               class="code sev- "><tt><i>114</i>                 <span class="k">if</span> <span class="n">mut_groups_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mt"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">mutation_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">():</span></tt>
+            </div>
+            <div id="l115"
+               class="code sev- "><tt><i>115</i>                     <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span></tt>
+            </div>
+            <div id="l116"
+               class="code sev-2  le">
+               <ul class="violations">
+               
+                  <li>
+                     <span class="count sev-2">
+                        E231
+                     </span>
+                     Missing whitespace after ','</li>
+               
+               </ul><tt><i>116</i>                         <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">mut_groups_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'mt'</span><span class="p">,</span><span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">()</span><span class="si">}</span><span class="s2"> is not a valid AA code or NA code. Possible values are </span><span class="si">{</span><span class="n">mutation_dict</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span></tt>
+            </div>
+            <div id="l117"
+               class="code sev- "><tt><i>117</i>                     <span class="p">)</span></tt>
+            </div>
+            <div id="l118"
+               class="code sev- "><tt><i>118</i>                 <span class="n">mut_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">mutation_dict</span><span class="p">[</span><span class="n">mut_groups_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"mt"</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">upper</span><span class="p">()])</span></tt>
+            </div>
+            <div id="l119"
+               class="code sev- "><tt><i>119</i>                 <span class="n">mut_file</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span></tt>
+            </div>
+            <div id="l120"
+               class="code sev- "><tt><i>120</i> &nbsp;</tt>
+            </div>
+            <div id="l121"
+               class="code sev- "><tt><i>121</i>     <span class="k">return</span> <span class="n">input_mutations_path</span></tt>
+            </div>
+            
+         </div>
+      </div>
+   </body>
+</html>
